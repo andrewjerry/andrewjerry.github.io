@@ -1,0 +1,169 @@
+---
+import { Image } from 'astro:assets';
+import slabs from '../assets/slabs.png';
+import { layers, number } from '../tools';
+---
+
+<figure>
+  <div class="drawing">
+    <Image
+      src={slabs}
+      alt=""
+      widths={[480, 768, 1080, 1254]}
+      sizes="(max-width: 700px) 76vw, 40vw"
+      format="webp"
+      quality={87}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <svg
+      class="guides"
+      viewBox="0 0 100 100"
+      fill="none"
+      stroke="currentColor"
+      stroke-dasharray="3 4"
+      aria-hidden="true"
+    >
+      <path
+        vector-effect="non-scaling-stroke"
+        d="M3.55 10V17M3.55 26V46.3M3.55 55.3V75.5M3.55 84.4V93M96.45 10V17M96.45 26V46.3M96.45 55.3V75.5M96.45 84.4V93M50 42V60.7M50 71.5V90"
+      />
+    </svg>
+    {layers.map(({ name, layer }, i) => (
+      <a href={`#${name}`} aria-label={`Layer ${i + 1}, ${layer!.title}, ${name}`} class="callout mono">
+        <span>{number(i + 1)}</span>
+      </a>
+    ))}
+  </div>
+  <figcaption class="mono">
+    <a href="#stack">
+      Fig. 01 <span>/</span> Agent runtime stack
+    </a>
+  </figcaption>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+</figure>
+<style>
+  figure {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    color: var(--ink);
+  }
+  .drawing {
+    position: relative;
+    width: 81%;
+    aspect-ratio: 1;
+    margin: 0 auto 0 7%;
+  }
+  img,
+  .guides {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  img {
+    mix-blend-mode: multiply;
+  }
+  .guides {
+    opacity: 0.65;
+  }
+  .callout {
+    position: absolute;
+    right: -15%;
+    top: 22%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 116%;
+    height: 44%;
+    transform: translateY(-50%);
+    clip-path: polygon(4% 38%, 44% 2%, 84% 38%, 100% 38%, 100% 63%, 84% 63%, 44% 96%, 4% 63%);
+  }
+  .callout:nth-of-type(2) {
+    top: 51.5%;
+  }
+  .callout:not(:first-of-type) {
+    clip-path: polygon(
+      4% 38%,
+      29% 15%,
+      44% 27%,
+      59% 15%,
+      84% 38%,
+      100% 38%,
+      100% 63%,
+      84% 63%,
+      44% 96%,
+      4% 63%
+    );
+  }
+  .callout:nth-of-type(3) {
+    top: 81%;
+  }
+  .callout span {
+    display: grid;
+    place-items: center;
+    width: 2.6em;
+    height: 2.4em;
+    letter-spacing: 0.02em;
+    font-size: 1.05em;
+  }
+  .callout::before {
+    content: '';
+    width: 12%;
+    border-top: 1px solid currentColor;
+  }
+  .callout::after {
+    content: '';
+    position: absolute;
+    right: calc(2.73em + 12% - 3px);
+    width: 6px;
+    height: 6px;
+    background: var(--paper);
+    border: 1px solid;
+    border-radius: 50%;
+  }
+  .callout:is(:hover, :focus-visible) span {
+    color: white;
+    background: var(--blue);
+  }
+  .callout:is(:hover, :focus-visible)::before {
+    border-color: var(--blue);
+    border-width: 2px;
+  }
+  figcaption {
+    margin-top: 1.6em;
+    text-align: center;
+    padding-right: 5%;
+  }
+  figcaption a {
+    padding: 0.8em 0;
+  }
+  figcaption span {
+    margin: 0 0.55em;
+    color: var(--blue);
+  }
+  i {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    background:
+      linear-gradient(currentColor, currentColor) center/1px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) center/100% 1px no-repeat;
+  }
+  i:nth-of-type(odd) {
+    left: 0;
+  }
+  i:nth-of-type(even) {
+    right: 0;
+  }
+  i:nth-of-type(-n + 2) {
+    top: 0;
+  }
+  i:nth-of-type(n + 3) {
+    bottom: 0;
+  }
+</style>

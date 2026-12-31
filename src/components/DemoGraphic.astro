@@ -1,0 +1,38 @@
+---
+interface Props {
+  index: number;
+}
+const { index } = Astro.props;
+const lines = Array.from({ length: 15 }, (_, i) => i);
+---
+
+<svg
+  width="132"
+  height="112"
+  aria-hidden="true"
+  viewBox="0 0 132 112"
+  stroke="currentColor"
+  stroke-width="1.3"
+  fill="none"
+>
+  {index === 0 &&
+    lines.map((i) => <ellipse cx="66" cy="56" rx="21" ry="49" transform={`rotate(${i * 12} 66 56)`} />)}
+  {index === 1 &&
+    lines.map((i) => (
+      <path
+        d={`M6 ${25 + i * 5} C47 ${25 + i * 5},43 ${-39 + i * 8},68 ${26 + i * 4} S94 ${76 - i * 4},126 ${76 - i * 4}`}
+      />
+    ))}
+  {index === 2 &&
+    lines.map((i) => <circle cx={40 + i * 3.7} cy="56" r={26 + 20 * Math.sin((i * Math.PI) / 14)} />)}
+  {index === 3 &&
+    lines.map((i) => (
+      <rect
+        width="72"
+        height="72"
+        x="30"
+        y="20"
+        transform={`rotate(${i * 6} 66 56) scale(${1 - i * 0.045}) translate(${66 / (1 - i * 0.045) - 66} ${56 / (1 - i * 0.045) - 56})`}
+      />
+    ))}
+</svg>

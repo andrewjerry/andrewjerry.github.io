@@ -1,0 +1,364 @@
+---
+import Arrow from './Arrow.astro';
+import External from './External.astro';
+import { tools, tracks, github, site, number } from '../tools';
+---
+
+<section id="tools" class="wrap">
+  <div class="section-title">
+    <h2>
+      Tool index<sup>{tools.length}</sup>
+    </h2>
+    <p>
+      All {tools.length} tools use Apache-2.0. I’ve published {tools.filter((t) => !t.pending).length}{' '}
+      packages to npm and PyPI via OIDC. The npm releases include build provenance.
+    </p>
+  </div>
+  <div class="controls" hidden>
+    <div role="group" aria-label="Filter by security track">
+      {Object.entries({ all: 'All', ...tracks }).map(([key, name]) => (
+        <button data-filter={key} aria-pressed={key === 'all'}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <label>
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        aria-hidden="true"
+      >
+        <circle cx="8.5" cy="8.5" r="6.4" />
+        <path d="M13.2 13.2L19 19" />
+      </svg>
+      <input
+        type="search"
+        name="q"
+        placeholder="Search tools…"
+        aria-label="Search tools"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+  </div>
+  <div class="columns mono" aria-hidden="true">
+    <span>Repository</span>
+    <span>Scope</span>
+    <span>Runtime deps</span>
+    <span>Tests</span>
+    <span>Demo</span>
+  </div>
+  <p class="sr" role="status"></p>
+  <ul>
+    {tools.map(({ name, description, language, demo, deps, tests, track }, i) => (
+      <li data-track={track}>
+        <div class="repo">
+          <span class="mono">{number(i + 1)}</span>
+          <div>
+            <External translate="no" href={`${github}/${name}`}>
+              {name} <Arrow />
+            </External>
+            <span class="language">{language}</span>
+          </div>
+        </div>
+        <p>{description}</p>
+        <span class="count mono">
+          {deps}
+          <span> runtime {deps === 1 ? 'dep' : 'deps'}</span>
+        </span>
+        <span class="count mono">
+          {tests}
+          <span> tests</span>
+        </span>
+        {demo && (
+          <External class="demo" aria-label={`Live demo for ${name}`} href={`${site}/${name}/`}>
+            Demo <Arrow />
+          </External>
+        )}
+      </li>
+    ))}
+  </ul>
+  <div class="empty" hidden>
+    No matching tools. <button>Clear filters</button>
+  </div>
+</section>
+<script>
+  const catalog = document.querySelector<HTMLElement>('#tools')!;
+  const filters = Array.from(catalog.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const search = catalog.querySelector('input')!;
+  const rows = Array.from(catalog.querySelectorAll('li'));
+  const status = catalog.querySelector('[role="status"]')!;
+  const empty = catalog.querySelector<HTMLElement>('.empty')!;
+  let track = 'all';
+
+  function update(sync = true) {
+    const query = search.value.trim().toLowerCase();
+    for (const filter of filters)
+      filter.setAttribute('aria-pressed', String(track === filter.dataset.filter));
+    let count = 0;
+    for (const row of rows) {
+      row.hidden =
+        (track !== 'all' && row.dataset.track !== track) ||
+        !row.textContent!.toLowerCase().includes(query);
+      if (!row.hidden) count++;
+    }
+    status.textContent = `${count} ${count === 1 ? 'tool' : 'tools'} found`;
+    empty.hidden = count !== 0;
+    if (sync) {
+      const url = new URL(location.href);
+      const params = url.searchParams;
+      if (track === 'all') params.delete('track');
+      else params.set('track', track);
+      if (query) params.set('q', search.value);
+      else params.delete('q');
+      url.hash = 'tools';
+      history.replaceState(null, '', url);
+    }
+  }
+
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    track = filters.find((b) => b.dataset.filter === params.get('track'))?.dataset.filter ?? 'all';
+    search.value = params.get('q') ?? '';
+    update(false);
+  }
+
+  for (const button of filters)
+    button.addEventListener('click', () => {
+      track = button.dataset.filter!;
+      update();
+    });
+  search.addEventListener('input', () => update());
+  empty.querySelector('button')!.addEventListener('click', () => {
+    search.value = '';
+    track = 'all';
+    update();
+    search.focus();
+  });
+  window.addEventListener('popstate', restore);
+  restore();
+  catalog.querySelector<HTMLElement>('.controls')!.hidden = false;
+</script>
+<style>
+  .controls,
+  [role='group'],
+  label {
+    display: flex;
+    align-items: center;
+  }
+  .controls {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-block: 44px 30px;
+  }
+  [role='group'] {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button,
+  label {
+    font-size: 15px;
+    font-weight: 510;
+    border: 1px solid #a7a7a4;
+    border-radius: 3px;
+  }
+  button {
+    background: none;
+    padding: 0 15px;
+    min-height: 42px;
+    cursor: pointer;
+    color: inherit;
+  }
+  button:hover {
+    color: var(--blue);
+    border-color: currentColor;
+  }
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+  label {
+    gap: 10px;
+    padding: 0 12px;
+    width: 240px;
+    height: 44px;
+  }
+  label:focus-within {
+    border-color: var(--blue);
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+    background: transparent;
+    border: none;
+    color: inherit;
+  }
+  input::placeholder {
+    color: #58585b;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .columns,
+  li {
+    display: grid;
+    grid-template-columns: minmax(318px, 1.1fr) 1.45fr 100px 70px 75px;
+    align-items: center;
+    gap: 1.8vw;
+  }
+  .columns {
+    border-block: 1px solid var(--ink);
+    padding-block: 14px;
+  }
+  .columns span:nth-child(n + 3),
+  .count {
+    text-align: right;
+  }
+  li {
+    border-bottom: 1px solid var(--rule);
+    padding-block: 24px;
+    position: relative;
+  }
+  li:has(.repo a:hover) {
+    background: rgba(26, 26, 250, 0.035);
+  }
+  .repo {
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    min-width: 0;
+  }
+  .repo .mono,
+  .language {
+    color: #59595c;
+  }
+  .repo a {
+    font-size: clamp(18px, 1.54vw, 24px);
+    font-weight: 610;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  .repo a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .repo :global(svg),
+  .demo :global(svg) {
+    width: 0.96em;
+    height: 0.96em;
+    vertical-align: -0.1em;
+  }
+  .language {
+    display: block;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+  li p {
+    font-size: 16px;
+    line-height: 1.45;
+    color: #363638;
+    text-wrap: pretty;
+  }
+  .count {
+    font-size: 15px;
+  }
+  .count span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .demo {
+    position: relative;
+    text-align: right;
+    color: var(--blue);
+    padding-block: 12px;
+    font-weight: 570;
+  }
+  .demo:hover {
+    text-decoration: underline;
+  }
+  .empty {
+    padding-block: 30px;
+  }
+  .empty button {
+    margin-left: 8px;
+  }
+  @media (max-width: 1000px) {
+    .columns {
+      display: none;
+    }
+    ul {
+      border-top: 1px solid var(--ink);
+    }
+    li {
+      grid-template-columns: auto auto 1fr;
+      gap: 8px 20px;
+      padding-block: 18px;
+    }
+    .repo,
+    li p {
+      grid-column: 1/-1;
+    }
+    .repo {
+      gap: 12px;
+    }
+    .repo a {
+      font-size: 21px;
+    }
+    li p {
+      margin-block: 4px;
+    }
+    .count {
+      font-size: 11px;
+      text-align: left;
+      color: #505053;
+      letter-spacing: 0;
+    }
+    .count span {
+      position: static;
+      clip-path: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .controls {
+      margin-block: 28px 22px;
+      gap: 12px;
+    }
+    label {
+      width: 100%;
+    }
+    [role='group'] {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      width: 100%;
+    }
+    button {
+      font-size: 14px;
+      padding: 0 4px;
+    }
+    li {
+      column-gap: 12px;
+    }
+    .repo a {
+      font-size: 19px;
+    }
+    .repo .mono {
+      display: none;
+    }
+    .demo {
+      font-size: 14px;
+    }
+  }
+</style>
